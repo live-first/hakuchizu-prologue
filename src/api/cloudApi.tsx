@@ -33,7 +33,9 @@ export const useCloudFundApi = () => {
   const getCloudFund = useQuery({
     queryKey: ['auditions'],
     queryFn: async () => {
-      return await axios.get('')
+      return await axios.get(
+        'AKfycbz_FywA5T97mysGudnUE63TyqW78LUFHlNXJ46_qM27o-_-fDJ_q-TLHxwjjxFYLVua/exec',
+      )
     },
   })
 

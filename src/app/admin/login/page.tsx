@@ -40,8 +40,8 @@ export default function Login() {
   const onSubmit = async () => {
     const user = Users.find((u) => u.email === value.email && u.password === value.password)
     if (user) {
-      setItem({ email: user.email, bucketName: user.bucketName })
-      router.push('/admin/shop')
+      setItem({ email: user.email })
+      router.push(`/admin/idol?${user.key && `name=${user.key}`}`)
     } else {
       setMessage('ユーザーIDまたはパスワードが正しくありません。')
     }
