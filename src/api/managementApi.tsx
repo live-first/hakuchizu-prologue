@@ -4,9 +4,9 @@ import { useQuery } from '@tanstack/react-query'
 import { axios } from './baseApi'
 
 type ManagementApiParams = {
-  name: string
-  startDate: Date
-  endDate: Date
+  name?: string
+  startDate?: Date
+  endDate?: Date
 }
 
 const formatDate = (date: Date) => {
@@ -19,8 +19,8 @@ const formatDate = (date: Date) => {
 export const useManagementApi = ({ name, startDate, endDate }: ManagementApiParams) => {
   const params = {
     name,
-    startdate: formatDate(startDate),
-    enddate: formatDate(endDate),
+    startdate: startDate ? formatDate(startDate) : undefined,
+    enddate: endDate ? formatDate(endDate) : undefined,
   }
 
   const getManagement = useQuery({

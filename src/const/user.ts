@@ -6,6 +6,7 @@ export const Users: UserType[] = [
     name: 'Adminユーザー',
     email: 'admin@example.com',
     password: 'adminP@ssw0rd',
+    key: 'all',
   },
   {
     id: '30001',

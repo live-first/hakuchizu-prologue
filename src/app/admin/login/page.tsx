@@ -40,8 +40,8 @@ export default function Login() {
   const onSubmit = async () => {
     const user = Users.find((u) => u.email === value.email && u.password === value.password)
     if (user) {
-      setItem({ email: user.email })
-      router.push(`/admin/idol?${user.key && `name=${user.key}`}`)
+      setItem({ email: user.email, name: user.name, key: user.key })
+      router.push(`/admin/idol`)
     } else {
       setMessage('ユーザーIDまたはパスワードが正しくありません。')
     }
@@ -50,7 +50,7 @@ export default function Login() {
   return (
     <div className='flex flex-col flex-1 items-center justify-center h-screen bg-zinc-50 font-sans dark:bg-black'>
       <header>
-        <h1 className='text-4xl font-bold py-4'>Ansys. Login</h1>
+        <h1 className='text-4xl font-bold py-4'>LIVE FIRST Login</h1>
       </header>
       <main className='flex flex-col w-full max-w-lg rounded-2xl items-center justify-between py-12 lg:px-16 sm:px-8 px-2 bg-gray-200 dark:bg-black sm:items-start'>
         {message && <span className='text-red-600'>{message}</span>}
