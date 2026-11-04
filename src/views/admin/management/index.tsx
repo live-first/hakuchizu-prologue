@@ -3,6 +3,9 @@ import { Users } from '@/const/user'
 import { ManagementResponse } from '@/domain/management'
 import { UserType } from '@/domain/user'
 import { useStore } from '@/store/useStore'
+import { Accordion } from '@heroui/react'
+import { FaChevronDown } from 'react-icons/fa'
+import SalesDashboard from './SalesDashboard'
 
 export const ManagementView = () => {
   const { getItem } = useStore('user')
@@ -13,63 +16,40 @@ export const ManagementView = () => {
   const viewData = getManagement.data?.data as ManagementResponse
 
   return (
-    <div className='flex flex-col gap-12 pt-8 justify-center items-center pb-40 px-1 md:px-6'>
-      <div className='flex fixed justify-between top-0'>
-        <p>{Users.find((u) => u.key === viewData?.name)?.name || viewData?.name}</p>
-        <p>更新日時：{viewData?.updateTime}</p>
+    <div className='flex flex-col gap-12 pt-8 justify-center items-center pb-40 px-1 w-full md:px-6'>
+      <div className='fixed bottom-0 right-0'>
+        <p className='text-sm text-gray-300 pr-2'>更新日時：{viewData?.updateTime}</p>
       </div>
-      <div className='flex flex-col gap-3'>
-        {viewData?.data &&
-          viewData.data.map((item, index) => {
-            return (
-              <div key={index} className='flex flex-col gap-3'>
-                <p>{item.date}</p>
-                {item.hikaru && (
-                  <div className='flex flex-col gap-3'>
-                    <p>写メ：{item.hikaru.picture}</p>
-                    <p>サありチェキ：{item.hikaru.cheki}</p>
-                  </div>
-                )}
-                {item.koko && (
-                  <div className='flex flex-col gap-3'>
-                    <p>写メ：{item.koko.picture}</p>
-                    <p>サありチェキ：{item.koko.cheki}</p>
-                  </div>
-                )}
-                {item.matsuri && (
-                  <div className='flex flex-col gap-3'>
-                    <p>写メ：{item.matsuri.picture}</p>
-                    <p>サありチェキ：{item.matsuri.cheki}</p>
-                  </div>
-                )}
-                {item.mio && (
-                  <div className='flex flex-col gap-3'>
-                    <p>写メ：{item.mio.picture}</p>
-                    <p>サありチェキ：{item.mio.cheki}</p>
-                  </div>
-                )}
-                {item.aki && (
-                  <div className='flex flex-col gap-3'>
-                    <p>写メ：{item.aki.picture}</p>
-                    <p>サありチェキ：{item.aki.cheki}</p>
-                  </div>
-                )}
-                {item.sayaka && (
-                  <div className='flex flex-col gap-3'>
-                    <p>写メ：{item.sayaka.picture}</p>
-                    <p>サありチェキ：{item.sayaka.cheki}</p>
-                  </div>
-                )}
-                {item.kira && (
-                  <div className='flex flex-col gap-3'>
-                    <p>写メ：{item.kira.picture}</p>
-                    <p>サありチェキ：{item.kira.cheki}</p>
-                  </div>
-                )}
-                <p>動員数：{item.customerTotal}</p>
-              </div>
-            )
-          })}
+      <div className='flex flex-col gap-3 w-full'>
+        <SalesDashboard data={viewData?.data || []} user={user} users={Users} />
+        <Accordion allowsMultipleExpanded className='w-full'>
+          {viewData?.data &&
+            viewData.data.map((item, index) => {
+              return (
+                <Accordion.Item key={index}>
+                  <Accordion.Heading>
+                    <Accordion.Trigger>
+                      {item.date}
+                      <Accordion.Indicator>
+                        <FaChevronDown />
+                      </Accordion.Indicator>
+                    </Accordion.Trigger>
+                  </Accordion.Heading>
+                  <Accordion.Panel>
+                    <Accordion.Body>
+                      {item.hikaru && (
+                        <div className='flex w-full'>
+                          <div className='w-1/3'>佐藤ひかる</div>
+                          <p>写メ：{item.hikaru.picture}</p>
+                          <p>サありチェキ：{item.hikaru.cheki}</p>
+                        </div>
+                      )}
+                    </Accordion.Body>
+                  </Accordion.Panel>
+                </Accordion.Item>
+              )
+            })}
+        </Accordion>
       </div>
     </div>
   )

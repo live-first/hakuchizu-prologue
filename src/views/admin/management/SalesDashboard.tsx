@@ -1,0 +1,264 @@
+import { UserType } from '@/domain/user'
+import React, { useMemo, useState } from 'react'
+
+// 販売価格
+const PICTURE_PRICE = 1000
+const CHEKI_PRICE = 2000
+
+type SalesItem = {
+  date: string
+  customerTotal: number
+  [key: string]: any
+}
+
+type Props = {
+  data: SalesItem[]
+  user: UserType
+  users: UserType[]
+}
+
+export default function SalesDashboard({ data, user, users }: Props) {
+  const isAdmin = user.key === 'all'
+
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
+  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc')
+
+  // 表示対象メンバー
+  const members = isAdmin
+    ? users.filter((u) => u.key !== 'all')
+    : users.filter((u) => u.key === user.key)
+
+  // 期間で絞り込み
+  const filteredData = useMemo(() => {
+    return data
+      .filter((item) => {
+        if (startDate && item.date < startDate.replaceAll('-', '')) {
+          return false
+        }
+        if (endDate && item.date > endDate.replaceAll('-', '')) {
+          return false
+        }
+        return true
+      })
+      .sort((a, b) =>
+        sortOrder === 'desc' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date),
+      )
+  }, [data, startDate, endDate, sortOrder])
+
+  // メンバー別集計
+  const summary = useMemo(() => {
+    return members.map((member) => {
+      const memberKey = member.key
+      const picture = memberKey
+        ? filteredData.reduce((sum, item) => sum + (item[memberKey]?.picture ?? 0), 0)
+        : 0
+
+      const cheki = memberKey
+        ? filteredData.reduce((sum, item) => sum + (item[memberKey]?.cheki ?? 0), 0)
+        : 0
+
+      return {
+        ...member,
+        picture,
+        cheki,
+        total: picture * PICTURE_PRICE + cheki * CHEKI_PRICE,
+      }
+    })
+  }, [filteredData, members])
+
+  const totalPicture = summary.reduce((sum, item) => sum + item.picture, 0)
+
+  const totalCheki = summary.reduce((sum, item) => sum + item.cheki, 0)
+
+  const totalSales = totalPicture * PICTURE_PRICE + totalCheki * CHEKI_PRICE
+
+  const formatYen = (value: number) => `¥${value.toLocaleString('ja-JP')}`
+
+  const formatDate = (date: string) => `${date.slice(0, 4)}/${date.slice(4, 6)}/${date.slice(6, 8)}`
+
+  return (
+    <div className='space-y-6 text-gray-900'>
+      {/* ヘッダー */}
+      <div>
+        <h1 className='text-2xl font-bold'>売上管理</h1>
+        <p className='mt-1 text-sm text-gray-500'>
+          {isAdmin ? '全メンバーの販売実績' : `${user.name}の販売実績`}
+        </p>
+      </div>
+
+      {/* 期間指定 */}
+      <div className='flex flex-wrap gap-3 rounded-xl border bg-white p-4'>
+        <div>
+          <label className='mb-1 block text-xs text-gray-500'>開始日</label>
+          <input
+            type='date'
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className='rounded-lg border px-3 py-2 text-sm'
+          />
+        </div>
+
+        <div>
+          <label className='mb-1 block text-xs text-gray-500'>終了日</label>
+          <input
+            type='date'
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+            className='rounded-lg border px-3 py-2 text-sm'
+          />
+        </div>
+
+        <button
+          onClick={() => {
+            setStartDate('')
+            setEndDate('')
+          }}
+          className='self-end rounded-lg border px-4 py-2 text-sm hover:bg-gray-50'
+        >
+          リセット
+        </button>
+      </div>
+
+      {/* 売上サマリー */}
+      <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
+        <div className='rounded-xl border bg-white p-5'>
+          <p className='text-sm text-gray-500'>売上合計</p>
+          <p className='mt-2 text-2xl font-bold'>{formatYen(totalSales)}</p>
+        </div>
+
+        <div className='rounded-xl border bg-white p-5'>
+          <p className='text-sm text-gray-500'>写メ券販売枚数</p>
+          <p className='mt-2 text-2xl font-bold'>
+            {totalPicture.toLocaleString()}
+            <span className='ml-1 text-sm'>枚</span>
+          </p>
+          <p className='mt-1 text-xs text-gray-400'>{formatYen(totalPicture * PICTURE_PRICE)}</p>
+        </div>
+
+        <div className='rounded-xl border bg-white p-5'>
+          <p className='text-sm text-gray-500'>チェキ券販売枚数</p>
+          <p className='mt-2 text-2xl font-bold'>
+            {totalCheki.toLocaleString()}
+            <span className='ml-1 text-sm'>枚</span>
+          </p>
+          <p className='mt-1 text-xs text-gray-400'>{formatYen(totalCheki * CHEKI_PRICE)}</p>
+        </div>
+      </div>
+
+      {/* メンバー別集計 */}
+      {isAdmin && (
+        <section className='overflow-hidden rounded-xl border bg-white'>
+          <div className='border-b p-4'>
+            <h2 className='font-bold'>メンバー別売上</h2>
+          </div>
+
+          <div className='overflow-x-auto'>
+            <table className='w-full min-w-[650px] text-sm'>
+              <thead className='bg-gray-50 text-gray-500'>
+                <tr>
+                  <th className='p-3 text-left'>メンバー</th>
+                  <th className='p-3 text-right'>写メ券</th>
+                  <th className='p-3 text-right'>チェキ券</th>
+                  <th className='p-3 text-right'>売上金額</th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary.map((item) => (
+                  <tr key={item.key} className='border-t'>
+                    <td className='p-3 font-medium'>{item.name}</td>
+                    <td className='p-3 text-right'>{item.picture.toLocaleString()}枚</td>
+                    <td className='p-3 text-right'>{item.cheki.toLocaleString()}枚</td>
+                    <td className='p-3 text-right font-bold'>{formatYen(item.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* 日別売上 */}
+      <section className='overflow-hidden rounded-xl border bg-white'>
+        <div className='flex items-center justify-between border-b p-4'>
+          <div>
+            <h2 className='font-bold'>日別販売実績</h2>
+            <p className='mt-1 text-xs text-gray-500'>{filteredData.length}件</p>
+          </div>
+
+          <button
+            onClick={() => setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc')}
+            className='rounded-lg border px-3 py-2 text-xs'
+          >
+            {sortOrder === 'desc' ? '新しい順 ↓' : '古い順 ↑'}
+          </button>
+        </div>
+
+        <div className='overflow-x-auto'>
+          <table className='w-full min-w-[850px] text-sm'>
+            <thead className='bg-gray-50 text-gray-500'>
+              <tr>
+                <th className='p-3 text-left'>日付</th>
+                {members.map((member) => (
+                  <th key={member.key} className='p-3 text-center'>
+                    {member.name}
+                  </th>
+                ))}
+                {isAdmin && <th className='p-3 text-right'>来場者数</th>}
+                <th className='p-3 text-right'>売上合計</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {filteredData.map((item) => {
+                const picture = members.reduce(
+                  (sum, m) => sum + (m.key ? (item[m.key]?.picture ?? 0) : 0),
+                  0,
+                )
+
+                const cheki = members.reduce(
+                  (sum, m) => sum + (m.key ? (item[m.key]?.cheki ?? 0) : 0),
+                  0,
+                )
+
+                const sales = picture * PICTURE_PRICE + cheki * CHEKI_PRICE
+
+                return (
+                  <tr key={item.date} className='border-t hover:bg-gray-50'>
+                    <td className='whitespace-nowrap p-3 font-medium'>{formatDate(item.date)}</td>
+
+                    {members.map((member) => {
+                      const p = member.key ? (item[member.key]?.picture ?? 0) : 0
+                      const c = member.key ? (item[member.key]?.cheki ?? 0) : 0
+
+                      return (
+                        <td key={member.key} className='p-3 text-center'>
+                          <div className='font-medium'>
+                            {formatYen(p * PICTURE_PRICE + c * CHEKI_PRICE)}
+                          </div>
+                          <div className='mt-1 text-xs text-gray-400'>
+                            写メ {p} / チェキ {c}
+                          </div>
+                        </td>
+                      )
+                    })}
+
+                    {isAdmin && <td className='p-3 text-right'>{item.customerTotal ?? 0}人</td>}
+
+                    <td className='whitespace-nowrap p-3 text-right font-bold'>
+                      {formatYen(sales)}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {filteredData.length === 0 && (
+          <p className='p-8 text-center text-sm text-gray-400'>該当するデータがありません。</p>
+        )}
+      </section>
+    </div>
+  )
+}

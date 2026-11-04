@@ -14,7 +14,13 @@ export const HeaderView = ({ url }: { url?: string }) => {
   const router = useRouter()
   const Logo = () => {
     return (
-      <Img src={logo.src} cName='h-full object-contain object-left' style={{ width: undefined }} />
+      <Link href='/' className='h-full'>
+        <Img
+          src={logo.src}
+          cName='h-full object-contain object-left'
+          style={{ width: undefined }}
+        />
+      </Link>
     )
   }
 

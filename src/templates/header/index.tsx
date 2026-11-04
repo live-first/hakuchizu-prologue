@@ -35,9 +35,7 @@ export const Header = (props: HeaderProps) => {
   return (
     <div className={cn('flex flex-col w-full h-full')}>
       <div className='flex w-full h-full pl-3 justify-between items-center shadow-sm shadow-secondary bg-white'>
-        <Link href='/' className='h-full'>
-          {logoArea}
-        </Link>
+        {logoArea}
         <div className='hidden md:flex h-full'>{pcView}</div>
         <button
           className={cn(
