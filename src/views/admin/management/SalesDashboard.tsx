@@ -25,9 +25,18 @@ type Props = {
 export default function SalesDashboard({ data, user, users }: Props) {
   const isAdmin = user.key === 'all'
 
-  const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
+  const [displayMonth, setDisplayMonth] = useState(() => {
+    const now = new Date()
+    return new Date(now.getFullYear(), now.getMonth(), 1)
+  })
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc')
+
+  const periodStart = new Date(displayMonth.getFullYear(), displayMonth.getMonth() - 1, 21)
+  const periodEnd = new Date(displayMonth.getFullYear(), displayMonth.getMonth(), 20)
+  const toDateKey = (date: Date) =>
+    `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`
+  const startDate = toDateKey(periodStart)
+  const endDate = toDateKey(periodEnd)
 
   // 表示対象メンバー
   const members = isAdmin
@@ -38,10 +47,10 @@ export default function SalesDashboard({ data, user, users }: Props) {
   const filteredData = useMemo(() => {
     return data
       .filter((item) => {
-        if (startDate && item.date < startDate.replaceAll('-', '')) {
+        if (item.date < startDate) {
           return false
         }
-        if (endDate && item.date > endDate.replaceAll('-', '')) {
+        if (item.date > endDate) {
           return false
         }
         return true
@@ -92,37 +101,34 @@ export default function SalesDashboard({ data, user, users }: Props) {
         </p>
       </div>
 
-      {/* 期間指定 */}
-      <div className='flex flex-wrap gap-3 rounded-xl border bg-white p-4'>
-        <div>
-          <label className='mb-1 block text-xs text-gray-500'>開始日</label>
-          <input
-            type='date'
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className='rounded-lg border px-3 py-2 text-sm'
-          />
+      {/* 対象月 */}
+      <div className='flex flex-col items-center gap-1 rounded-xl border bg-white p-4'>
+        <div className='flex items-center gap-6'>
+          <button
+            type='button'
+            aria-label='前月'
+            onClick={() =>
+              setDisplayMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))
+            }
+            className='rounded-lg border px-3 py-1 text-lg hover:bg-gray-50'
+          >
+            ‹
+          </button>
+          <p className='min-w-20 text-center text-lg font-bold'>{displayMonth.getMonth() + 1}月</p>
+          <button
+            type='button'
+            aria-label='翌月'
+            onClick={() =>
+              setDisplayMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))
+            }
+            className='rounded-lg border px-3 py-1 text-lg hover:bg-gray-50'
+          >
+            ›
+          </button>
         </div>
-
-        <div>
-          <label className='mb-1 block text-xs text-gray-500'>終了日</label>
-          <input
-            type='date'
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className='rounded-lg border px-3 py-2 text-sm'
-          />
-        </div>
-
-        <button
-          onClick={() => {
-            setStartDate('')
-            setEndDate('')
-          }}
-          className='self-end rounded-lg border px-4 py-2 text-sm hover:bg-gray-50'
-        >
-          リセット
-        </button>
+        <p className='text-sm text-gray-500'>
+          {formatDate(toDateKey(periodStart))}〜{formatDate(toDateKey(periodEnd))}
+        </p>
       </div>
 
       {/* 売上サマリー */}
