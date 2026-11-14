@@ -1,10 +1,10 @@
+'use client'
+
 import { useManagementApi } from '@/api/managementApi'
 import { Users } from '@/const/user'
 import { ManagementResponse } from '@/domain/management'
 import { UserType } from '@/domain/user'
 import { useStore } from '@/store/useStore'
-import { Accordion } from '@heroui/react'
-import { FaChevronDown } from 'react-icons/fa'
 import SalesDashboard from './SalesDashboard'
 
 export const ManagementView = () => {
@@ -22,34 +22,6 @@ export const ManagementView = () => {
       </div>
       <div className='flex flex-col gap-3 w-full'>
         <SalesDashboard data={viewData?.data || []} user={user} users={Users} />
-        <Accordion allowsMultipleExpanded className='w-full'>
-          {viewData?.data &&
-            viewData.data.map((item, index) => {
-              return (
-                <Accordion.Item key={index}>
-                  <Accordion.Heading>
-                    <Accordion.Trigger>
-                      {item.date}
-                      <Accordion.Indicator>
-                        <FaChevronDown />
-                      </Accordion.Indicator>
-                    </Accordion.Trigger>
-                  </Accordion.Heading>
-                  <Accordion.Panel>
-                    <Accordion.Body>
-                      {item.hikaru && (
-                        <div className='flex w-full'>
-                          <div className='w-1/3'>佐藤ひかる</div>
-                          <p>写メ：{item.hikaru.picture}</p>
-                          <p>サありチェキ：{item.hikaru.cheki}</p>
-                        </div>
-                      )}
-                    </Accordion.Body>
-                  </Accordion.Panel>
-                </Accordion.Item>
-              )
-            })}
-        </Accordion>
       </div>
     </div>
   )

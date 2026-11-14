@@ -1,4 +1,7 @@
+'use client'
+
 import { UserType } from '@/domain/user'
+import { Table } from '@heroui/react'
 import React, { useMemo, useState } from 'react'
 
 // 販売価格
@@ -7,6 +10,8 @@ const CHEKI_PRICE = 2000
 
 type SalesItem = {
   date: string
+  title?: string
+  place?: string
   customerTotal: number
   [key: string]: any
 }
@@ -154,26 +159,36 @@ export default function SalesDashboard({ data, user, users }: Props) {
           </div>
 
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[650px] text-sm'>
-              <thead className='bg-gray-50 text-gray-500'>
-                <tr>
-                  <th className='p-3 text-left'>メンバー</th>
-                  <th className='p-3 text-right'>写メ券</th>
-                  <th className='p-3 text-right'>チェキ券</th>
-                  <th className='p-3 text-right'>売上金額</th>
-                </tr>
-              </thead>
-              <tbody>
-                {summary.map((item) => (
-                  <tr key={item.key} className='border-t'>
-                    <td className='p-3 font-medium'>{item.name}</td>
-                    <td className='p-3 text-right'>{item.picture.toLocaleString()}枚</td>
-                    <td className='p-3 text-right'>{item.cheki.toLocaleString()}枚</td>
-                    <td className='p-3 text-right font-bold'>{formatYen(item.total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Table>
+              <Table.ScrollContainer className='h-[400px] overflow-y-auto'>
+                <Table.Content className='min-w-[600px]'>
+                  <Table.Header className='sticky top-0 z-10 bg-surface-secondary'>
+                    <Table.Column isRowHeader>メンバー</Table.Column>
+                    <Table.Column>写メ券</Table.Column>
+                    <Table.Column>チェキ券</Table.Column>
+                    <Table.Column>売上金額</Table.Column>
+                  </Table.Header>
+                  <Table.Body>
+                    <Table.Collection>
+                      {summary.map((item) => (
+                        <Table.Row key={item.key}>
+                          <Table.Cell className='p-3 font-medium'>{item.name}</Table.Cell>
+                          <Table.Cell className='p-3 text-right'>
+                            {item.picture.toLocaleString()}枚
+                          </Table.Cell>
+                          <Table.Cell className='p-3 text-right'>
+                            {item.cheki.toLocaleString()}枚
+                          </Table.Cell>
+                          <Table.Cell className='p-3 text-right font-bold'>
+                            {formatYen(item.total)}
+                          </Table.Cell>
+                        </Table.Row>
+                      ))}
+                    </Table.Collection>
+                  </Table.Body>
+                </Table.Content>
+              </Table.ScrollContainer>
+            </Table>
           </div>
         </section>
       )}
@@ -195,64 +210,82 @@ export default function SalesDashboard({ data, user, users }: Props) {
         </div>
 
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[850px] text-sm'>
-            <thead className='bg-gray-50 text-gray-500'>
-              <tr>
-                <th className='p-3 text-left'>日付</th>
-                {members.map((member) => (
-                  <th key={member.key} className='p-3 text-center'>
-                    {member.name}
-                  </th>
-                ))}
-                {isAdmin && <th className='p-3 text-right'>来場者数</th>}
-                <th className='p-3 text-right'>売上合計</th>
-              </tr>
-            </thead>
+          <Table>
+            <Table.ScrollContainer className='h-[1000px] overflow-y-auto'>
+              <Table.Content className='min-w-[600px]'>
+                <Table.Header className='sticky top-0 z-10 bg-surface-secondary'>
+                  <Table.Column isRowHeader>日付</Table.Column>
+                  <Table.Column>イベント名</Table.Column>
+                  <Table.Column>会場名</Table.Column>
+                  {members.map((member) => (
+                    <Table.Column key={member.key} className='text-center'>
+                      {member.name}
+                    </Table.Column>
+                  ))}
+                  {isAdmin && <Table.Column className='text-right'>来場者数</Table.Column>}
+                  <Table.Column className='text-right'>売上合計</Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  <Table.Collection>
+                    {filteredData.map((item, index) => {
+                      const picture = members.reduce(
+                        (sum, m) => sum + (m.key ? (item[m.key]?.picture ?? 0) : 0),
+                        0,
+                      )
 
-            <tbody>
-              {filteredData.map((item) => {
-                const picture = members.reduce(
-                  (sum, m) => sum + (m.key ? (item[m.key]?.picture ?? 0) : 0),
-                  0,
-                )
+                      const cheki = members.reduce(
+                        (sum, m) => sum + (m.key ? (item[m.key]?.cheki ?? 0) : 0),
+                        0,
+                      )
 
-                const cheki = members.reduce(
-                  (sum, m) => sum + (m.key ? (item[m.key]?.cheki ?? 0) : 0),
-                  0,
-                )
-
-                const sales = picture * PICTURE_PRICE + cheki * CHEKI_PRICE
-
-                return (
-                  <tr key={item.date} className='border-t hover:bg-gray-50'>
-                    <td className='whitespace-nowrap p-3 font-medium'>{formatDate(item.date)}</td>
-
-                    {members.map((member) => {
-                      const p = member.key ? (item[member.key]?.picture ?? 0) : 0
-                      const c = member.key ? (item[member.key]?.cheki ?? 0) : 0
+                      const sales = picture * PICTURE_PRICE + cheki * CHEKI_PRICE
 
                       return (
-                        <td key={member.key} className='p-3 text-center'>
-                          <div className='font-medium'>
-                            {formatYen(p * PICTURE_PRICE + c * CHEKI_PRICE)}
-                          </div>
-                          <div className='mt-1 text-xs text-gray-400'>
-                            写メ {p} / チェキ {c}
-                          </div>
-                        </td>
+                        <Table.Row
+                          key={`${item.date}-${index}`}
+                          className='border-t hover:bg-gray-50'
+                        >
+                          <Table.Cell className='whitespace-nowrap p-3 font-medium'>
+                            {formatDate(item.date)}
+                          </Table.Cell>
+                          <Table.Cell className='p-3'>{item.title || '-'}</Table.Cell>
+                          <Table.Cell className='p-3'>{item.place || '-'}</Table.Cell>
+
+                          {members.map((member) => {
+                            const p = member.key ? (item[member.key]?.picture ?? 0) : 0
+                            const c = member.key ? (item[member.key]?.cheki ?? 0) : 0
+
+                            return (
+                              <Table.Cell key={member.key} className='p-3 text-center'>
+                                <div className='font-medium'>
+                                  {formatYen(p * PICTURE_PRICE + c * CHEKI_PRICE)}
+                                </div>
+                                <div className='mt-1 text-xs text-gray-400'>
+                                  写メ {p}
+                                  <br />
+                                  チェキ {c}
+                                </div>
+                              </Table.Cell>
+                            )
+                          })}
+
+                          {isAdmin && (
+                            <Table.Cell className='p-3 text-right'>
+                              {item.customerTotal ?? 0}人
+                            </Table.Cell>
+                          )}
+
+                          <Table.Cell className='whitespace-nowrap p-3 text-right font-bold'>
+                            {formatYen(sales)}
+                          </Table.Cell>
+                        </Table.Row>
                       )
                     })}
-
-                    {isAdmin && <td className='p-3 text-right'>{item.customerTotal ?? 0}人</td>}
-
-                    <td className='whitespace-nowrap p-3 text-right font-bold'>
-                      {formatYen(sales)}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                  </Table.Collection>
+                </Table.Body>
+              </Table.Content>
+            </Table.ScrollContainer>
+          </Table>
         </div>
 
         {filteredData.length === 0 && (

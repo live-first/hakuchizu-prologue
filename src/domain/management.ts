@@ -11,6 +11,8 @@ export type MemberData = {
  */
 export type DailyData = {
   date: string // yyyyMMdd
+  title?: string
+  place?: string
   customerTotal: number
 
   hikaru?: MemberData
