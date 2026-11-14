@@ -284,12 +284,12 @@ export default function SalesDashboard({ data, user, users }: Props) {
                             return (
                               <Table.Cell key={member.key} className='p-3 text-center'>
                                 <div className='font-medium'>
-                                  {formatYen(p * CHEKI_PRICE + c * PICTURE_PRICE)}
+                                  {formatYen(c * CHEKI_PRICE + p * PICTURE_PRICE)}
                                 </div>
                                 <div className='mt-1 text-xs text-gray-400'>
-                                  チェキ {p}
+                                  チェキ {c}
                                   <br />
-                                  写メ {c}
+                                  写メ {p}
                                 </div>
                               </Table.Cell>
                             )
