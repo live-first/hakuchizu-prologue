@@ -19,6 +19,7 @@ type SalesItem = {
   butte?: number // 物販手数料
   cost?: number // 経費
   customerTotal: number
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any
 }
 
@@ -265,18 +266,6 @@ export default function SalesDashboard({ data, user, users }: Props) {
                 <Table.Body>
                   <Table.Collection>
                     {filteredData.map((item, index) => {
-                      const picture = members.reduce(
-                        (sum, m) => sum + (m.key ? (item[m.key]?.picture ?? 0) : 0),
-                        0,
-                      )
-
-                      const cheki = members.reduce(
-                        (sum, m) => sum + (m.key ? (item[m.key]?.cheki ?? 0) : 0),
-                        0,
-                      )
-
-                      const sales = picture * PICTURE_PRICE + cheki * CHEKI_PRICE
-
                       return (
                         <Table.Row
                           key={`${item.date}-${index}`}
