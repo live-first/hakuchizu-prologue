@@ -13,6 +13,9 @@ export type DailyData = {
   date: string // yyyyMMdd
   title?: string
   place?: string
+  cash?: number
+  butte?: number
+  cost?: number
   customerTotal: number
 
   hikaru?: MemberData

@@ -11,7 +11,7 @@ export const ManagementView = () => {
   const { getItem } = useStore('user')
   const user = JSON.parse(getItem()!) as UserType
   const { getManagement } = useManagementApi({
-    name: user.key || '',
+    name: user.name || '',
   })
   const viewData = getManagement.data?.data as ManagementResponse
 
