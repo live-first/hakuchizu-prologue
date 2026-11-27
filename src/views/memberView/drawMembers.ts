@@ -51,8 +51,8 @@ import sayaka3 from './image/sayaka3.jpeg'
 import sayaka4 from './image/sayaka4.jpeg'
 import sayaka5 from './image/sayaka5.jpeg'
 import sayaka6 from './image/sayaka6.jpeg'
-import rara1 from './image/rara1.jpeg'
-import rara2 from './image/rara2.jpeg'
+// import rara1 from './image/rara1.jpeg'
+// import rara2 from './image/rara2.jpeg'
 export const drawMembers = [
   {
     name: '佐藤ひかる',
@@ -176,19 +176,6 @@ export const drawMembers = [
       { href: 'https://x.com/HCPL_aki', label: 'X', icon: xLogo.src },
       {
         href: 'https://www.tiktok.com/@kohana_aki3?_r=1&_t=ZS-9656hXxE2XX',
-        label: 'TikTok',
-        icon: ttLogo.src,
-      },
-    ],
-  },
-  {
-    name: '来桜P',
-    images: [rara1.src, rara2.src],
-    color: '#ffffff',
-    socials: [
-      { href: 'https://x.com/rara____wwwww', label: 'X', icon: xLogo.src },
-      {
-        href: 'https://www.tiktok.com/@rara____wwwww',
         label: 'TikTok',
         icon: ttLogo.src,
       },
